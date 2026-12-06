@@ -32,7 +32,13 @@ function App() {
     setCategory("Food");
     setShowForm(false);
   }
+function handleDeleteExpense(id) {
+  const updatedExpenses = expenses.filter(
+    (expense) => expense.id !== id
+  );
 
+  setExpenses(updatedExpenses);
+}
   return (
     <div className="container">
 
@@ -113,15 +119,24 @@ function App() {
           <p className="empty-message">No expenses added yet.</p>
         ) : (
           expenses.map((expense) => (
-            <div className="expense-item" key={expense.id}>
-              <div>
-                <h3>{expense.title}</h3>
-                <p>{expense.category}</p>
-              </div>
+  <div className="expense-item" key={expense.id}>
+    <div>
+      <h3>{expense.title}</h3>
+      <p>{expense.category}</p>
+    </div>
 
-              <h3>₹{expense.amount}</h3>
-            </div>
-          ))
+    <div className="expense-actions">
+      <h3>₹{expense.amount}</h3>
+
+      <button
+        className="delete-btn"
+        onClick={() => handleDeleteExpense(expense.id)}
+      >
+        Delete
+      </button>
+    </div>
+  </div>
+))
         )}
       </section>
 

@@ -125,3 +125,22 @@
 .expense-item h3:last-child {
   color: #2563eb;
 }
+
+.expense-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.delete-btn {
+  background: #fee2e2;
+  color: #dc2626;
+  border: none;
+  padding: 9px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.delete-btn:hover {
+  background: #fecaca;
+}
