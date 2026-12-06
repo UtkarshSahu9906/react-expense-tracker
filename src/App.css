@@ -108,3 +108,20 @@
 .expense-form select:focus {
   border-color: #2563eb;
 }
+
+.expense-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.expense-item p {
+  color: #777;
+  margin-top: 5px;
+}
+
+.expense-item h3:last-child {
+  color: #2563eb;
+}
