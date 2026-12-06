@@ -3,11 +3,9 @@ import "./App.css";
 
 function App() {
   const [showForm, setShowForm] = useState(false);
-
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState("Food");
-
   const [filterCategory, setFilterCategory] = useState("All");
 
   // Load expenses from LocalStorage
@@ -16,12 +14,12 @@ function App() {
     return savedExpenses ? JSON.parse(savedExpenses) : [];
   });
 
-  // Save expenses whenever they change
+  // Save expenses to LocalStorage
   useEffect(() => {
     localStorage.setItem("expenses", JSON.stringify(expenses));
   }, [expenses]);
 
-  // Add new expense
+  // Add expense
   function handleAddExpense(event) {
     event.preventDefault();
 
@@ -32,9 +30,10 @@ function App() {
 
     const newExpense = {
       id: Date.now(),
-      title: title,
+      title: title.trim(),
       amount: Number(amount),
       category: category,
+      date: new Date().toISOString(),
     };
 
     setExpenses([...expenses, newExpense]);
@@ -47,14 +46,10 @@ function App() {
 
   // Delete expense
   function handleDeleteExpense(id) {
-    const updatedExpenses = expenses.filter(
-      (expense) => expense.id !== id
-    );
-
-    setExpenses(updatedExpenses);
+    setExpenses(expenses.filter((expense) => expense.id !== id));
   }
 
-  // Filter expenses by category
+  // Filter expenses
   const filteredExpenses = expenses.filter((expense) => {
     return (
       filterCategory === "All" ||
@@ -67,6 +62,23 @@ function App() {
     (total, expense) => total + expense.amount,
     0
   );
+
+  // Calculate current month expenses
+  const currentMonth = new Date().getMonth();
+  const currentYear = new Date().getFullYear();
+
+  const monthlyTotal = expenses
+    .filter((expense) => {
+      if (!expense.date) return false;
+
+      const expenseDate = new Date(expense.date);
+
+      return (
+        expenseDate.getMonth() === currentMonth &&
+        expenseDate.getFullYear() === currentYear
+      );
+    })
+    .reduce((total, expense) => total + expense.amount, 0);
 
   return (
     <div className="container">
@@ -88,10 +100,7 @@ function App() {
 
       {/* Add Expense Form */}
       {showForm && (
-        <form
-          className="expense-form"
-          onSubmit={handleAddExpense}
-        >
+        <form className="expense-form" onSubmit={handleAddExpense}>
           <h2>Add New Expense</h2>
 
           <input
@@ -125,7 +134,7 @@ function App() {
         </form>
       )}
 
-      {/* Summary Cards */}
+      {/* Summary */}
       <section className="summary">
 
         <div className="card">
@@ -135,7 +144,7 @@ function App() {
 
         <div className="card">
           <h3>This Month</h3>
-          <h2>₹{totalExpenses}</h2>
+          <h2>₹{monthlyTotal}</h2>
         </div>
 
         <div className="card">
@@ -164,7 +173,7 @@ function App() {
           <option value="Other">Other</option>
         </select>
 
-        {/* Display Expenses */}
+        {/* Expenses */}
         {filteredExpenses.length === 0 ? (
           <p className="empty-message">
             {expenses.length === 0
@@ -178,6 +187,11 @@ function App() {
               <div>
                 <h3>{expense.title}</h3>
                 <p>{expense.category}</p>
+                <p>
+                  {expense.date
+                    ? new Date(expense.date).toLocaleDateString()
+                    : "Date unavailable"}
+                </p>
               </div>
 
               <div className="expense-actions">
