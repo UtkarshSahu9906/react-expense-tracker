@@ -1,15 +1,22 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "./App.css";
 
 function App() {
+ 
   const [showForm, setShowForm] = useState(false);
 
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState("Food");
 
-  const [expenses, setExpenses] = useState([]);
+const [expenses, setExpenses] = useState(() => {
+  const savedExpenses = localStorage.getItem("expenses");
 
+  return savedExpenses ? JSON.parse(savedExpenses) : [];
+});
+ useEffect(() => {
+  localStorage.setItem("expenses", JSON.stringify(expenses));
+}, [expenses]);
   function handleAddExpense(event) {
     event.preventDefault();
 
