@@ -8,6 +8,8 @@ function App() {
   const [category, setCategory] = useState("Food");
   const [filterCategory, setFilterCategory] = useState("All");
 
+  const [editingId, setEditingId] = useState(null);
+
   // Load expenses from LocalStorage
   const [expenses, setExpenses] = useState(() => {
     const savedExpenses = localStorage.getItem("expenses");
@@ -19,8 +21,17 @@ function App() {
     localStorage.setItem("expenses", JSON.stringify(expenses));
   }, [expenses]);
 
-  // Add expense
-  function handleAddExpense(event) {
+  // Reset form
+  function resetForm() {
+    setTitle("");
+    setAmount("");
+    setCategory("Food");
+    setEditingId(null);
+    setShowForm(false);
+  }
+
+  // Add or update expense
+  function handleSubmit(event) {
     event.preventDefault();
 
     if (!title.trim() || !amount || Number(amount) <= 0) {
@@ -28,20 +39,41 @@ function App() {
       return;
     }
 
-    const newExpense = {
-      id: Date.now(),
-      title: title.trim(),
-      amount: Number(amount),
-      category: category,
-      date: new Date().toISOString(),
-    };
+    if (editingId !== null) {
+      const updatedExpenses = expenses.map((expense) =>
+        expense.id === editingId
+          ? {
+              ...expense,
+              title: title.trim(),
+              amount: Number(amount),
+              category: category,
+            }
+          : expense
+      );
 
-    setExpenses([...expenses, newExpense]);
+      setExpenses(updatedExpenses);
+    } else {
+      const newExpense = {
+        id: Date.now(),
+        title: title.trim(),
+        amount: Number(amount),
+        category: category,
+        date: new Date().toISOString(),
+      };
 
-    setTitle("");
-    setAmount("");
-    setCategory("Food");
-    setShowForm(false);
+      setExpenses([...expenses, newExpense]);
+    }
+
+    resetForm();
+  }
+
+  // Open edit form
+  function handleEditExpense(expense) {
+    setTitle(expense.title);
+    setAmount(String(expense.amount));
+    setCategory(expense.category);
+    setEditingId(expense.id);
+    setShowForm(true);
   }
 
   // Delete expense
@@ -57,13 +89,13 @@ function App() {
     );
   });
 
-  // Calculate total expenses
+  // Total expenses
   const totalExpenses = expenses.reduce(
     (total, expense) => total + expense.amount,
     0
   );
 
-  // Calculate current month expenses
+  // Monthly expenses
   const currentMonth = new Date().getMonth();
   const currentYear = new Date().getFullYear();
 
@@ -92,16 +124,24 @@ function App() {
 
         <button
           className="add-btn"
-          onClick={() => setShowForm(!showForm)}
+          onClick={() => {
+            if (showForm) {
+              resetForm();
+            } else {
+              setShowForm(true);
+            }
+          }}
         >
           + Add Expense
         </button>
       </header>
 
-      {/* Add Expense Form */}
+      {/* Add / Edit Form */}
       {showForm && (
-        <form className="expense-form" onSubmit={handleAddExpense}>
-          <h2>Add New Expense</h2>
+        <form className="expense-form" onSubmit={handleSubmit}>
+          <h2>
+            {editingId !== null ? "Edit Expense" : "Add New Expense"}
+          </h2>
 
           <input
             type="text"
@@ -129,14 +169,21 @@ function App() {
           </select>
 
           <button type="submit" className="add-btn">
-            Save Expense
+            {editingId !== null ? "Update Expense" : "Save Expense"}
+          </button>
+
+          <button
+            type="button"
+            className="delete-btn"
+            onClick={resetForm}
+          >
+            Cancel
           </button>
         </form>
       )}
 
       {/* Summary */}
       <section className="summary">
-
         <div className="card">
           <h3>Total Expenses</h3>
           <h2>₹{totalExpenses}</h2>
@@ -151,15 +198,12 @@ function App() {
           <h3>Total Transactions</h3>
           <h2>{expenses.length}</h2>
         </div>
-
       </section>
 
       {/* Expense List */}
       <section className="expenses">
-
         <h2>Recent Expenses</h2>
 
-        {/* Category Filter */}
         <select
           className="filter-select"
           value={filterCategory}
@@ -173,7 +217,6 @@ function App() {
           <option value="Other">Other</option>
         </select>
 
-        {/* Expenses */}
         {filteredExpenses.length === 0 ? (
           <p className="empty-message">
             {expenses.length === 0
@@ -183,7 +226,6 @@ function App() {
         ) : (
           filteredExpenses.map((expense) => (
             <div className="expense-item" key={expense.id}>
-
               <div>
                 <h3>{expense.title}</h3>
                 <p>{expense.category}</p>
@@ -198,19 +240,23 @@ function App() {
                 <h3>₹{expense.amount}</h3>
 
                 <button
+                  className="add-btn"
+                  onClick={() => handleEditExpense(expense)}
+                >
+                  Edit
+                </button>
+
+                <button
                   className="delete-btn"
                   onClick={() => handleDeleteExpense(expense.id)}
                 >
                   Delete
                 </button>
               </div>
-
             </div>
           ))
         )}
-
       </section>
-
     </div>
   );
 }
