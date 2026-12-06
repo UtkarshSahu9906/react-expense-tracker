@@ -2,21 +2,26 @@ import { useState, useEffect } from "react";
 import "./App.css";
 
 function App() {
- 
   const [showForm, setShowForm] = useState(false);
 
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState("Food");
 
-const [expenses, setExpenses] = useState(() => {
-  const savedExpenses = localStorage.getItem("expenses");
+  const [filterCategory, setFilterCategory] = useState("All");
 
-  return savedExpenses ? JSON.parse(savedExpenses) : [];
-});
- useEffect(() => {
-  localStorage.setItem("expenses", JSON.stringify(expenses));
-}, [expenses]);
+  // Load expenses from LocalStorage
+  const [expenses, setExpenses] = useState(() => {
+    const savedExpenses = localStorage.getItem("expenses");
+    return savedExpenses ? JSON.parse(savedExpenses) : [];
+  });
+
+  // Save expenses whenever they change
+  useEffect(() => {
+    localStorage.setItem("expenses", JSON.stringify(expenses));
+  }, [expenses]);
+
+  // Add new expense
   function handleAddExpense(event) {
     event.preventDefault();
 
@@ -29,7 +34,7 @@ const [expenses, setExpenses] = useState(() => {
       id: Date.now(),
       title: title,
       amount: Number(amount),
-      category: category
+      category: category,
     };
 
     setExpenses([...expenses, newExpense]);
@@ -39,16 +44,34 @@ const [expenses, setExpenses] = useState(() => {
     setCategory("Food");
     setShowForm(false);
   }
-function handleDeleteExpense(id) {
-  const updatedExpenses = expenses.filter(
-    (expense) => expense.id !== id
+
+  // Delete expense
+  function handleDeleteExpense(id) {
+    const updatedExpenses = expenses.filter(
+      (expense) => expense.id !== id
+    );
+
+    setExpenses(updatedExpenses);
+  }
+
+  // Filter expenses by category
+  const filteredExpenses = expenses.filter((expense) => {
+    return (
+      filterCategory === "All" ||
+      expense.category === filterCategory
+    );
+  });
+
+  // Calculate total expenses
+  const totalExpenses = expenses.reduce(
+    (total, expense) => total + expense.amount,
+    0
   );
 
-  setExpenses(updatedExpenses);
-}
   return (
     <div className="container">
 
+      {/* Header */}
       <header className="header">
         <div>
           <h1>Expense Tracker</h1>
@@ -63,8 +86,12 @@ function handleDeleteExpense(id) {
         </button>
       </header>
 
+      {/* Add Expense Form */}
       {showForm && (
-        <form className="expense-form" onSubmit={handleAddExpense}>
+        <form
+          className="expense-form"
+          onSubmit={handleAddExpense}
+        >
           <h2>Add New Expense</h2>
 
           <input
@@ -98,53 +125,76 @@ function handleDeleteExpense(id) {
         </form>
       )}
 
+      {/* Summary Cards */}
       <section className="summary">
+
         <div className="card">
           <h3>Total Expenses</h3>
-          <h2>
-            ₹{expenses.reduce((total, item) => total + item.amount, 0)}
-          </h2>
+          <h2>₹{totalExpenses}</h2>
         </div>
 
         <div className="card">
           <h3>This Month</h3>
-          <h2>
-            ₹{expenses.reduce((total, item) => total + item.amount, 0)}
-          </h2>
+          <h2>₹{totalExpenses}</h2>
         </div>
 
         <div className="card">
           <h3>Total Transactions</h3>
           <h2>{expenses.length}</h2>
         </div>
+
       </section>
 
+      {/* Expense List */}
       <section className="expenses">
+
         <h2>Recent Expenses</h2>
 
-        {expenses.length === 0 ? (
-          <p className="empty-message">No expenses added yet.</p>
+        {/* Category Filter */}
+        <select
+          className="filter-select"
+          value={filterCategory}
+          onChange={(e) => setFilterCategory(e.target.value)}
+        >
+          <option value="All">All Categories</option>
+          <option value="Food">Food</option>
+          <option value="Travel">Travel</option>
+          <option value="Shopping">Shopping</option>
+          <option value="Bills">Bills</option>
+          <option value="Other">Other</option>
+        </select>
+
+        {/* Display Expenses */}
+        {filteredExpenses.length === 0 ? (
+          <p className="empty-message">
+            {expenses.length === 0
+              ? "No expenses added yet."
+              : "No expenses found in this category."}
+          </p>
         ) : (
-          expenses.map((expense) => (
-  <div className="expense-item" key={expense.id}>
-    <div>
-      <h3>{expense.title}</h3>
-      <p>{expense.category}</p>
-    </div>
+          filteredExpenses.map((expense) => (
+            <div className="expense-item" key={expense.id}>
 
-    <div className="expense-actions">
-      <h3>₹{expense.amount}</h3>
+              <div>
+                <h3>{expense.title}</h3>
+                <p>{expense.category}</p>
+              </div>
 
-      <button
-        className="delete-btn"
-        onClick={() => handleDeleteExpense(expense.id)}
-      >
-        Delete
-      </button>
-    </div>
-  </div>
-))
+              <div className="expense-actions">
+                <h3>₹{expense.amount}</h3>
+
+                <button
+                  className="delete-btn"
+                  onClick={() => handleDeleteExpense(expense.id)}
+                >
+                  Delete
+                </button>
+              </div>
+
+            </div>
+          ))
         )}
+
       </section>
 
     </div>
